@@ -1,0 +1,568 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interswitch Payment Gateway</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .header {
+            background: #0066cc;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .payment-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .payment-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #0066cc;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .detail-item .label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .detail-item .value {
+            font-weight: 500;
+        }
+        
+        .amount {
+            font-size: 22px;
+            color: #0066cc;
+            font-weight: 700;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #0066cc;
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.2);
+        }
+        
+        .split-accounts {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        
+        .split-accounts h3 {
+            margin-bottom: 15px;
+            color: #444;
+            font-size: 18px;
+        }
+        
+        .account-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .account-item:last-child {
+            border-bottom: none;
+        }
+        
+        .account-name {
+            font-weight: 500;
+        }
+        
+        .account-percentage {
+            color: #0066cc;
+            font-weight: 600;
+        }
+        
+        .btn-pay {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn-pay:hover {
+            background: #0052a3;
+        }
+        
+        .security-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .security-note svg {
+            margin-right: 8px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* Payment Gateway Page Styles */
+        .gateway-container {
+            display: none;
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .gateway-header {
+            background: #0066cc;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .gateway-content {
+            padding: 30px;
+        }
+        
+        .payment-options {
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .option:hover {
+            border-color: #0066cc;
+            background: #f8f9fa;
+        }
+        
+        .option input {
+            margin-right: 15px;
+        }
+        
+        .option-label {
+            font-weight: 600;
+        }
+        
+        .option-desc {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .card-form {
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .btn-process {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn-process:hover {
+            background: #218838;
+        }
+        
+        .back-btn {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #0066cc;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .success-message h2 {
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+        
+        .success-icon {
+            font-size: 60px;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .payment-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Payment Form -->
+    <div class="container" id="paymentForm">
+        <div class="header">
+            <h1>Secure Payment Gateway</h1>
+            <p>Powered by Interswitch</p>
+        </div>
+        
+        <div class="content">
+            <div class="payment-info">
+                <div>
+                    <div class="form-group">
+                        <label for="cust_name">Full Name</label>
+                        <input type="text" id="cust_name" class="form-control" value="John Doe" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cust_id">Customer ID</label>
+                        <input type="text" id="cust_id" class="form-control" value="0000000001" readonly>
+                    </div>
+                </div>
+                
+                <div class="payment-details">
+                    <h3>Payment Details</h3>
+                    <div class="detail-item">
+                        <span class="label">Reference:</span>
+                        <span class="value">1559290854692</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Description:</span>
+                        <span class="value">Test Payment</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Amount:</span>
+                        <span class="value amount">₦20,000.00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="split-accounts">
+                <h3>Payment Distribution</h3>
+                <div class="account-item">
+                    <span class="account-name">Merchant Account SNAID F (96%)</span>
+                    <span class="account-percentage">₦19,200.00</span>
+                </div>
+                <div class="account-item">
+                    <span class="account-name">Merchant 2 Earn (4%)</span>
+                    <span class="account-percentage">₦800.00</span>
+                </div>
+            </div>
+            
+            <button type="button" class="btn-pay" id="payNowBtn">Pay Now</button>
+            
+            <div class="security-note">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 0c-.69 0-1.843.265-2.928.56-1.11.3-2.229.655-2.887.87a1.54 1.54 0 0 0-1.044 1.262c-.596 4.477.787 7.795 2.465 9.99a11.777 11.777 0 0 0 2.517 2.453c.386.273.744.482 1.048.625.28.132.581.24.829.24s.548-.108.829-.24a7.159 7.159 0 0 0 1.048-.625 11.775 11.775 0 0 0 2.517-2.453c1.678-2.195 3.061-5.513 2.465-9.99a1.541 1.541 0 0 0-1.044-1.263 62.467 62.467 0 0 0-2.887-.87C9.843.266 8.69 0 8 0zm0 5a1.5 1.5 0 0 1 .5 2.915l.5 1.5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5l.5-1.5A1.5 1.5 0 0 1 8 5z"/>
+                </svg>
+                Your payment information is securely encrypted
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2023 Interswitch Group. All rights reserved.</p>
+        </div>
+    </div>
+
+    <!-- Payment Gateway Page -->
+    <div class="gateway-container" id="gatewayPage">
+        <div class="gateway-header">
+            <h1>Payment Gateway</h1>
+            <p>Complete your payment securely</p>
+        </div>
+        
+        <div class="gateway-content">
+            <div class="payment-details">
+                <div class="detail-item">
+                    <span class="label">Merchant:</span>
+                    <span class="value">SNAID Payments</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Reference:</span>
+                    <span class="value">1559290854692</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Amount:</span>
+                    <span class="value amount">₦20,000.00</span>
+                </div>
+            </div>
+            
+            <div class="payment-options">
+                <h3>Select Payment Method</h3>
+                
+                <div class="option" onclick="selectOption('card')">
+                    <input type="radio" name="paymentMethod" id="cardOption">
+                    <div>
+                        <div class="option-label">Credit/Debit Card</div>
+                        <div class="option-desc">Pay securely with your card</div>
+                    </div>
+                </div>
+                
+                <div class="option" onclick="selectOption('bank')">
+                    <input type="radio" name="paymentMethod" id="bankOption">
+                    <div>
+                        <div class="option-label">Bank Transfer</div>
+                        <div class="option-desc">Transfer directly from your bank</div>
+                    </div>
+                </div>
+                
+                <div class="option" onclick="selectOption('wallet')">
+                    <input type="radio" name="paymentMethod" id="walletOption">
+                    <div>
+                        <div class="option-label">Mobile Wallet</div>
+                        <div class="option-desc">Pay with your mobile money wallet</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-form" id="cardForm">
+                <div class="form-group">
+                    <label for="cardNumber">Card Number</label>
+                    <input type="text" id="cardNumber" class="form-control" placeholder="1234 5678 9012 3456">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="expiryDate">Expiry Date</label>
+                        <input type="text" id="expiryDate" class="form-control" placeholder="MM/YY">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cvv">CVV</label>
+                        <input type="text" id="cvv" class="form-control" placeholder="123">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cardName">Name on Card</label>
+                    <input type="text" id="cardName" class="form-control" placeholder="John Doe">
+                </div>
+                
+                <button class="btn-process" onclick="processPayment()">Process Payment</button>
+            </div>
+            
+            <a href="#" class="back-btn" onclick="goBack()">← Back to Merchant</a>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="gateway-container" id="successPage">
+        <div class="gateway-header">
+            <h1>Payment Successful</h1>
+        </div>
+        
+        <div class="success-message">
+            <div class="success-icon">✓</div>
+            <h2>Payment Processed Successfully!</h2>
+            <p>Your payment of <strong>₦20,000.00</strong> has been processed.</p>
+            <p>Transaction Reference: <strong>1559290854692</strong></p>
+            <p>You will receive a confirmation email shortly.</p>
+            
+            <a href="#" class="back-btn" onclick="goToStart()">Return to Merchant</a>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const paymentForm = document.getElementById('paymentForm');
+        const gatewayPage = document.getElementById('gatewayPage');
+        const successPage = document.getElementById('successPage');
+        const payNowBtn = document.getElementById('payNowBtn');
+        const cardForm = document.getElementById('cardForm');
+        
+        // Show payment gateway when Pay Now is clicked
+        payNowBtn.addEventListener('click', function() {
+            paymentForm.style.display = 'none';
+            gatewayPage.style.display = 'block';
+        });
+        
+        // Select payment option
+        function selectOption(option) {
+            document.getElementById('cardOption').checked = false;
+            document.getElementById('bankOption').checked = false;
+            document.getElementById('walletOption').checked = false;
+            
+            if (option === 'card') {
+                document.getElementById('cardOption').checked = true;
+                cardForm.style.display = 'block';
+            } else {
+                cardForm.style.display = 'none';
+                if (option === 'bank') {
+                    document.getElementById('bankOption').checked = true;
+                } else if (option === 'wallet') {
+                    document.getElementById('walletOption').checked = true;
+                }
+            }
+        }
+        
+        // Process payment
+        function processPayment() {
+            const cardNumber = document.getElementById('cardNumber').value;
+            const expiryDate = document.getElementById('expiryDate').value;
+            const cvv = document.getElementById('cvv').value;
+            const cardName = document.getElementById('cardName').value;
+            
+            // Simple validation
+            if (!cardNumber || !expiryDate || !cvv || !cardName) {
+                alert('Please fill in all card details');
+                return;
+            }
+            
+            // Show processing state
+            const btn = document.querySelector('.btn-process');
+            btn.innerHTML = 'Processing...';
+            btn.disabled = true;
+            
+            // Simulate payment processing
+            setTimeout(() => {
+                gatewayPage.style.display = 'none';
+                successPage.style.display = 'block';
+            }, 2000);
+        }
+        
+        // Go back to merchant page
+        function goBack() {
+            gatewayPage.style.display = 'none';
+            paymentForm.style.display = 'block';
+        }
+        
+        // Return to start
+        function goToStart() {
+            successPage.style.display = 'none';
+            paymentForm.style.display = 'block';
+            
+            // Reset form
+            document.getElementById('cardNumber').value = '';
+            document.getElementById('expiryDate').value = '';
+            document.getElementById('cvv').value = '';
+            document.getElementById('cardName').value = '';
+            
+            const btn = document.querySelector('.btn-process');
+            btn.innerHTML = 'Process Payment';
+            btn.disabled = false;
+        }
+    </script>
+</body>
+</html>
